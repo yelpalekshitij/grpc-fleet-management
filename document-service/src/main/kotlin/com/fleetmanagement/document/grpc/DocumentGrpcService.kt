@@ -20,9 +20,9 @@ import io.grpc.StatusException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
-import net.devh.boot.grpc.server.service.GrpcService
 import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Service
 import java.io.ByteArrayOutputStream
 
 // =============================================================================
@@ -50,7 +50,7 @@ import java.io.ByteArrayOutputStream
 
 private const val CHUNK_SIZE = 64 * 1024  // 64 KB per chunk
 
-@GrpcService
+@Service
 class DocumentGrpcService(
     private val storage: DocumentStorage,
     @Value("\${fleet.storage.max-file-size-bytes}") private val maxFileSizeBytes: Long

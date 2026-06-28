@@ -262,7 +262,9 @@ Client                              Server
 
 ### Server Interceptor (vehicle-service, trip-service, document-service)
 
-`@GrpcGlobalServerInterceptor` — runs before every incoming RPC:
+`AuthServerInterceptor`, registered as a Spring gRPC global interceptor via a
+`@Bean @GlobalServerInterceptor` factory method (in `GrpcServerConfig`) — runs
+before every incoming RPC:
 1. Reads `authorization` header from `Metadata`
 2. Validates the JWT signature using HMAC-SHA256
 3. Puts the `AuthenticatedUser` into `Context` for handlers to read
@@ -276,7 +278,8 @@ log.info("Called by: ${caller.subject}, roles: ${caller.roles}")
 
 ### Client Interceptor (trip-service only)
 
-`@GrpcGlobalClientInterceptor` — runs before every outbound gRPC call:
+`AuthClientInterceptor`, registered via a `@Bean @GlobalClientInterceptor` factory
+method (in `GrpcClientConfig`) — runs before every outbound gRPC call:
 - Generates a service-to-service JWT at startup (signed with the same `jwt-secret`)
 - Injects `"Authorization: Bearer <service-token>"` into outbound `Metadata`
 
@@ -304,21 +307,21 @@ override fun start(responseListener: Listener<RespT>, headers: Metadata) {
 | mTLS + JWT         | Both: network-level + application-level auth     | High security deployments |
 | Service mesh (Istio/Linkerd) | mTLS auto-managed by sidecar proxy     | Kubernetes deployments    |
 
-**mTLS config (add to application.yml):**
+**mTLS config (add to application.yml):** Spring gRPC reuses Spring Boot SSL
+bundles. Define a bundle under `spring.ssl.bundle.*`, then reference it:
 ```yaml
-grpc:
-  server:
-    security:
-      certificate-chain: classpath:certs/server.crt
-      private-key: classpath:certs/server.key
-      trust-cert-collection: classpath:certs/ca.crt
-      client-auth: REQUIRE
-  client:
-    vehicle-service:
-      security:
-        certificate-chain: classpath:certs/client.crt
-        private-key: classpath:certs/client.key
-        trust-cert-collection: classpath:certs/ca.crt
+spring:
+  grpc:
+    server:
+      ssl:
+        bundle: grpc-server     # enforce mTLS: client-auth: REQUIRE
+    client:
+      channel:
+        vehicle-service:
+          target: "static://vehicle-service:9091"
+          ssl:
+            enabled: true
+            bundle: grpc-client
 ```
 
 ---
@@ -385,18 +388,16 @@ fun startServer() {
 ### Cross-Service Testing (trip-service calls vehicle-service)
 
 `TripGrpcService` accepts its `VehicleServiceCoroutineStub` via constructor instead
-of `@GrpcClient` field injection. This allows tests to inject a stub pointing at an
+of channel field injection. This allows tests to inject a stub pointing at an
 in-process vehicle server:
 
 ```kotlin
-// Production wiring (GrpcClientConfig.kt)
+// Production wiring (GrpcClientConfig.kt) — Spring gRPC GrpcChannelFactory
 @Configuration
 class GrpcClientConfig {
-    @GrpcClient("vehicle-service")
-    private lateinit var vehicleServiceChannel: Channel
-
     @Bean
-    fun vehicleServiceStub() = VehicleServiceGrpcKt.VehicleServiceCoroutineStub(vehicleServiceChannel)
+    fun vehicleServiceStub(channelFactory: GrpcChannelFactory) =
+        VehicleServiceGrpcKt.VehicleServiceCoroutineStub(channelFactory.createChannel("vehicle-service"))
 }
 
 // Test wiring (TripServiceIntegrationTest.kt)
@@ -449,13 +450,14 @@ testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
 | Component          | Technology                                |
 |--------------------|-------------------------------------------|
-| Language           | Kotlin 2.0.21                             |
-| Framework          | Spring Boot 3.3.5                         |
-| gRPC framework     | `net.devh:grpc-spring-boot-starter:3.1.0` |
-| Protobuf           | Protocol Buffers 3.25.5                   |
-| gRPC Kotlin stubs  | `grpc-kotlin-stub:1.4.1`                  |
-| Coroutines         | `kotlinx-coroutines-core:1.8.1`           |
+| Language           | Kotlin 2.3.20                             |
+| Framework          | Spring Boot 4.1.0                         |
+| gRPC framework     | Spring gRPC (`spring-boot-starter-grpc-server`/`-client`), grpc-java 1.80.0 |
+| Protobuf           | Protocol Buffers 4.34.2                   |
+| gRPC Kotlin stubs  | `grpc-kotlin-stub:1.4.3`                  |
+| Coroutines         | `kotlinx-coroutines-core:1.10.2`          |
 | Authentication     | JJWT 0.12.6 (HMAC-SHA256)                |
+| Runtime            | Java 25 (LTS)                            |
 | Testing            | JUnit 5 + AssertJ, in-process gRPC        |
 | API explorer       | gRPC reflection + grpcui (Swagger equiv.) |
 | Build              | Gradle 9.2.1 (Kotlin DSL, multi-module)   |
@@ -470,13 +472,13 @@ schema without the `.proto` files.
 
 ### How it's enabled
 
-Each service has `io.grpc:grpc-services` on its classpath. The
-`net.devh:grpc-spring-boot-starter` auto-detects `ProtoReflectionService` and
-registers it — no explicit configuration needed.
+Each service has `io.grpc:grpc-services` on its classpath. Spring gRPC
+auto-configuration detects `ProtoReflectionService` and registers it — no explicit
+configuration needed.
 
 ```kotlin
-// build.gradle.kts (each service)
-implementation("io.grpc:grpc-services:1.67.1")  // adds ProtoReflectionService
+// build.gradle.kts (each service) — version managed by the Spring Boot BOM
+implementation("io.grpc:grpc-services")  // adds ProtoReflectionService
 ```
 
 ### grpcui — browser-based UI (like Swagger UI)

@@ -27,14 +27,13 @@ import com.fleetmanagement.proto.vehicle.VehicleStatus
 import com.fleetmanagement.proto.vehicle.locationUpdate
 import com.google.protobuf.ByteString
 import com.google.protobuf.Timestamp
-import io.grpc.Channel
 import io.grpc.StatusException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
-import net.devh.boot.grpc.client.inject.GrpcClient
 import org.springframework.boot.CommandLineRunner
+import org.springframework.grpc.client.GrpcChannelFactory
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.ZoneOffset
@@ -50,17 +49,19 @@ private const val BOLD   = "[1m"
 
 @Component
 class FleetDemoRunner(
-    private val tokenGenerator: TokenGenerator
+    private val tokenGenerator: TokenGenerator,
+    private val channelFactory: GrpcChannelFactory
 ) : CommandLineRunner {
-
-    @GrpcClient("vehicle-service") private lateinit var vehicleChannel: Channel
-    @GrpcClient("trip-service")    private lateinit var tripChannel: Channel
-    @GrpcClient("document-service") private lateinit var documentChannel: Channel
 
     override fun run(vararg args: String) = runBlocking {
         banner("Fleet Management gRPC Demo Client")
 
         val creds = BearerTokenCredentials(tokenGenerator.generateToken())
+
+        // Channels resolve from spring.grpc.client.channels.<name>.* in application.yml
+        val vehicleChannel  = channelFactory.createChannel("vehicle-service")
+        val tripChannel     = channelFactory.createChannel("trip-service")
+        val documentChannel = channelFactory.createChannel("document-service")
 
         val vehicleStub  = VehicleServiceGrpcKt.VehicleServiceCoroutineStub(vehicleChannel).withCallCredentials(creds)
         val tripStub     = TripServiceGrpcKt.TripServiceCoroutineStub(tripChannel).withCallCredentials(creds)

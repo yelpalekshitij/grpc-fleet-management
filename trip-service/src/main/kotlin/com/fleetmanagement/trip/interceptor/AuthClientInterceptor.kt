@@ -9,9 +9,7 @@ import io.grpc.Metadata
 import io.grpc.MethodDescriptor
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
-import net.devh.boot.grpc.client.interceptor.GrpcGlobalClientInterceptor
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import java.nio.charset.StandardCharsets
 import java.util.Date
 
@@ -24,14 +22,13 @@ import java.util.Date
 // This interceptor runs before every outbound gRPC call and injects the
 // service-to-service bearer token into the Metadata (HTTP/2 headers).
 //
-// @GrpcGlobalClientInterceptor applies to ALL outbound gRPC calls from
-// this service. To target a specific client, use:
-//   @GrpcClient("vehicle-service", interceptors = [AuthClientInterceptor::class])
+// Registered as a global client interceptor via @GlobalClientInterceptor on the
+// bean factory method in GrpcClientConfig — applies to ALL outbound gRPC calls
+// from channels created by the GrpcChannelFactory.
 // =============================================================================
 
-@GrpcGlobalClientInterceptor
 class AuthClientInterceptor(
-    @Value("\${fleet.auth.jwt-secret}") private val jwtSecret: String
+    private val jwtSecret: String
 ) : ClientInterceptor {
 
     // Generated at startup — signed with the same secret vehicle-service uses to validate

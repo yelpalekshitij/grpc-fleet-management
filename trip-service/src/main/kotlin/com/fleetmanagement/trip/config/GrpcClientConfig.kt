@@ -1,21 +1,29 @@
 package com.fleetmanagement.trip.config
 
 import com.fleetmanagement.proto.vehicle.VehicleServiceGrpcKt
-import io.grpc.Channel
-import net.devh.boot.grpc.client.inject.GrpcClient
+import com.fleetmanagement.trip.interceptor.AuthClientInterceptor
+import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.grpc.client.GlobalClientInterceptor
+import org.springframework.grpc.client.GrpcChannelFactory
 
-// Wraps the @GrpcClient channel in a Spring bean so TripGrpcService can
-// receive VehicleServiceCoroutineStub via constructor injection.
-// This makes TripGrpcService testable: integration tests inject an in-process stub.
+// Builds the VehicleService stub from a Spring gRPC managed channel (named
+// "vehicle-service" → resolved from spring.grpc.client.channels.vehicle-service.*),
+// and registers the outbound auth interceptor globally. Keeping the stub as a bean
+// makes TripGrpcService testable: integration tests inject an in-process stub instead.
 @Configuration
 class GrpcClientConfig {
 
-    @GrpcClient("vehicle-service")
-    private lateinit var vehicleServiceChannel: Channel
+    @Bean
+    fun vehicleServiceStub(
+        channelFactory: GrpcChannelFactory
+    ): VehicleServiceGrpcKt.VehicleServiceCoroutineStub =
+        VehicleServiceGrpcKt.VehicleServiceCoroutineStub(channelFactory.createChannel("vehicle-service"))
 
     @Bean
-    fun vehicleServiceStub(): VehicleServiceGrpcKt.VehicleServiceCoroutineStub =
-        VehicleServiceGrpcKt.VehicleServiceCoroutineStub(vehicleServiceChannel)
+    @GlobalClientInterceptor
+    fun authClientInterceptor(
+        @Value("\${fleet.auth.jwt-secret}") jwtSecret: String
+    ): AuthClientInterceptor = AuthClientInterceptor(jwtSecret)
 }

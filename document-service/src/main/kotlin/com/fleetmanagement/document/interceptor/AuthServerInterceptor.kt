@@ -10,18 +10,15 @@ import io.grpc.Status
 import io.jsonwebtoken.JwtException
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
-import net.devh.boot.grpc.server.interceptor.GrpcGlobalServerInterceptor
-import org.springframework.beans.factory.annotation.Value
 import java.nio.charset.StandardCharsets
 
 val AUTHENTICATED_USER_KEY: Context.Key<AuthenticatedUser> = Context.key("authenticatedUser")
 
 data class AuthenticatedUser(val subject: String, val roles: List<String>)
 
-@GrpcGlobalServerInterceptor
 class AuthServerInterceptor(
-    @Value("\${fleet.auth.jwt-secret}") private val jwtSecret: String,
-    @Value("\${fleet.auth.skip-auth-methods}") skipMethodsStr: String
+    private val jwtSecret: String,
+    skipMethodsStr: String
 ) : ServerInterceptor {
 
     private val skipMethods = skipMethodsStr.split(",").map { it.trim() }
