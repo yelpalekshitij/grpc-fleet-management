@@ -30,8 +30,8 @@ import io.grpc.StatusException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import net.devh.boot.grpc.server.service.GrpcService
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.UUID
 
@@ -47,7 +47,7 @@ import java.util.UUID
 
 // vehicleStub is injected via constructor (from GrpcClientConfig bean) so it can be
 // replaced with an in-process stub in integration tests without Spring overhead.
-@GrpcService
+@Service
 class TripGrpcService(
     private val repository: TripRepository,
     private val vehicleStub: VehicleServiceGrpcKt.VehicleServiceCoroutineStub

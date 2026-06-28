@@ -10,9 +10,7 @@ import io.grpc.Status
 import io.jsonwebtoken.JwtException
 import io.jsonwebtoken.Jwts
 import io.jsonwebtoken.security.Keys
-import net.devh.boot.grpc.server.interceptor.GrpcGlobalServerInterceptor
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.annotation.Value
 import java.nio.charset.StandardCharsets
 
 // =============================================================================
@@ -25,8 +23,8 @@ import java.nio.charset.StandardCharsets
 //   3. Extracts the caller's subject and stores it in gRPC Context
 //   4. Rejects with UNAUTHENTICATED if the token is invalid/missing
 //
-// @GrpcGlobalServerInterceptor applies this to ALL gRPC methods.
-// To restrict to specific services, use @GrpcService(interceptors = [...]) instead.
+// Registered as a global server interceptor via @GlobalServerInterceptor on the
+// bean factory method in GrpcServerConfig — applies to ALL gRPC methods.
 // =============================================================================
 
 // Context key — used to pass authenticated user info down to RPC handlers
@@ -38,10 +36,9 @@ data class AuthenticatedUser(
     val roles: List<String>
 )
 
-@GrpcGlobalServerInterceptor
 class AuthServerInterceptor(
-    @Value("\${fleet.auth.jwt-secret}") private val jwtSecret: String,
-    @Value("\${fleet.auth.skip-auth-methods}") skipMethodsStr: String
+    private val jwtSecret: String,
+    skipMethodsStr: String
 ) : ServerInterceptor {
 
     private val skipMethods = skipMethodsStr.split(",").map { it.trim() }

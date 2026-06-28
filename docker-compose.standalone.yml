@@ -34,7 +34,8 @@ services:
     environment:
       - FLEET_AUTH_JWT_SECRET=your-256-bit-secret-change-in-production
       - FLEET_AUTH_SKIP_AUTH_METHODS=grpc.health.v1.Health/Check,grpc.reflection
-      - GRPC_CLIENT_VEHICLESERVICE_ADDRESS=static://vehicle-service:9091
+      # Point the "vehicle-service" gRPC channel at the in-network hostname.
+      - SPRING_APPLICATION_JSON={"spring.grpc.client.channel.vehicle-service.target":"static://vehicle-service:9091"}
     depends_on:
       - vehicle-service
     networks:

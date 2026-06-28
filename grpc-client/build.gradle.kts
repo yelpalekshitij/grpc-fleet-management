@@ -11,9 +11,9 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
 
     // gRPC client only — this module makes calls, does not serve
-    implementation("net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE")
+    implementation("org.springframework.boot:spring-boot-starter-grpc-client")
 
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
     // JWT to generate demo tokens on the fly
@@ -23,5 +23,5 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }

@@ -11,13 +11,13 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.springframework.boot:spring-boot-starter-web")  // REST health endpoint
 
-    // gRPC server integration for Spring Boot
-    implementation("net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE")
+    // gRPC server integration for Spring Boot (official Spring gRPC, version managed by Boot BOM)
+    implementation("org.springframework.boot:spring-boot-starter-grpc-server")
     // gRPC reflection — enables grpcurl list / grpcui browser (Swagger equivalent)
-    implementation("io.grpc:grpc-services:1.67.1")
+    implementation("io.grpc:grpc-services")
 
     // Kotlin coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
 
     // JWT for authentication interceptor
@@ -26,8 +26,9 @@ dependencies {
     runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")
 
     testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("io.grpc:grpc-testing:1.67.1")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("io.grpc:grpc-testing")
+    testImplementation("io.grpc:grpc-inprocess")  // InProcessServerBuilder/ChannelBuilder (split out of grpc-core in grpc 1.69+)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("io.jsonwebtoken:jjwt-api:0.12.6")
     testRuntimeOnly("io.jsonwebtoken:jjwt-impl:0.12.6")
     testRuntimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.6")
@@ -35,5 +36,5 @@ dependencies {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 }

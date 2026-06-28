@@ -1,20 +1,17 @@
 spring:
   application:
     name: vehicle-service
+  # gRPC server configuration (official Spring gRPC)
+  grpc:
+    server:
+      port: 9091
+      # For TLS/mTLS in production, reference an SSL bundle:
+      # ssl:
+      #   bundle: grpc-server
+      # then define spring.ssl.bundle.* with your certs and key
 
 server:
   port: 8081   # REST/actuator port
-
-# gRPC server configuration (net.devh starter)
-grpc:
-  server:
-    port: 9091
-    # For TLS/mTLS in production, configure:
-    # security:
-    #   certificate-chain: classpath:certs/server.crt
-    #   private-key: classpath:certs/server.key
-    #   trust-cert-collection: classpath:certs/ca.crt
-    #   client-auth: REQUIRE   # enforce mTLS
 
 fleet:
   auth:
@@ -25,4 +22,4 @@ fleet:
 logging:
   level:
     com.fleetmanagement: DEBUG
-    net.devh.boot.grpc: INFO
+    org.springframework.grpc: INFO

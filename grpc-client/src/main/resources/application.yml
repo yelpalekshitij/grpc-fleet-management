@@ -1,18 +1,15 @@
 spring:
   application:
     name: grpc-fleet-client
-
-grpc:
-  client:
-    vehicle-service:
-      address: "static://localhost:9091"
-      negotiation-type: plaintext
-    trip-service:
-      address: "static://localhost:9092"
-      negotiation-type: plaintext
-    document-service:
-      address: "static://localhost:9093"
-      negotiation-type: plaintext
+  grpc:
+    client:
+      channel:
+        vehicle-service:
+          target: "static://localhost:9091"
+        trip-service:
+          target: "static://localhost:9092"
+        document-service:
+          target: "static://localhost:9093"
 
 fleet:
   auth:
@@ -22,4 +19,4 @@ fleet:
 logging:
   level:
     com.fleetmanagement: INFO
-    net.devh.boot.grpc: WARN
+    org.springframework.grpc: WARN

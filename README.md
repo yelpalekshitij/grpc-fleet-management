@@ -5,9 +5,11 @@
 A hands-on Kotlin + Spring Boot microservices project that demonstrates **every
 major gRPC concept** through a realistic fleet management system.
 
-> **Spring Boot note:** This project uses Spring Boot 3.3.5. Spring Boot 4 had
-> not reached stable release at the time this was built. Update the version in
-> `build.gradle.kts` when you're ready to migrate.
+> **Stack note:** This project runs on **Spring Boot 4.1**, **Kotlin 2.3**, and
+> **Java 25**, using Spring Boot's first-class gRPC support
+> (`spring-boot-starter-grpc-server` / `-client`, backed by Spring gRPC and
+> grpc-java 1.80). It was migrated from Spring Boot 3.3 + the community
+> `net.devh:grpc-spring-boot-starter`.
 
 ---
 
@@ -68,7 +70,7 @@ grpc-fleet-management/
 
 ## Prerequisites
 
-- JDK 21+
+- JDK 25+
 - Gradle 9.2+ (or use `./gradlew`)
 - Docker + Docker Compose (optional, for containerised run)
 - [grpcurl](https://github.com/fullstorydev/grpcurl) for CLI testing (recommended)
@@ -238,7 +240,7 @@ grpcurl -plaintext localhost:9092 describe fleetmanagement.trip.Trip
 ```
 
 > **How it works:** Each service has `io.grpc:grpc-services` on its classpath.
-> `net.devh:grpc-spring-boot-starter` detects this and automatically registers
+> Spring gRPC auto-configuration detects this and automatically registers
 > `ProtoReflectionService` alongside your service. No extra config needed.
 
 ---

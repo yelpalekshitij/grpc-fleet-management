@@ -1,16 +1,17 @@
 spring:
   application:
     name: document-service
+  grpc:
+    server:
+      port: 9093
+      # Max inbound message size: default is 4MB.
+      # For large file chunks, increase this. We use 64KB chunks so default is fine.
+      inbound:
+        message:
+          max-size: 4194304  # 4 MB
 
 server:
   port: 8083
-
-grpc:
-  server:
-    port: 9093
-    # Max inbound message size: default is 4MB.
-    # For large file chunks, increase this. We use 64KB chunks so default is fine.
-    max-inbound-message-size: 4194304  # 4 MB
 
 fleet:
   auth:

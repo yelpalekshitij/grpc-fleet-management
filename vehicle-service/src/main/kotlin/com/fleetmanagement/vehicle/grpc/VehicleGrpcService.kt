@@ -27,8 +27,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.flow
-import net.devh.boot.grpc.server.service.GrpcService
 import org.slf4j.LoggerFactory
+import org.springframework.stereotype.Service
 import java.time.Instant
 import java.util.UUID
 import kotlin.math.sin
@@ -46,7 +46,7 @@ import kotlin.math.cos
 //   Bidirectional:     fun method(requests: Flow<Req>): Flow<Resp>
 // =============================================================================
 
-@GrpcService
+@Service
 class VehicleGrpcService(
     private val repository: VehicleRepository
 ) : VehicleServiceGrpcKt.VehicleServiceCoroutineImplBase() {
